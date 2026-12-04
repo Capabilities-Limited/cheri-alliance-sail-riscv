@@ -10,7 +10,7 @@ function legalize_menvcfg(o : MEnvcfg, v : bits(64)) -> MEnvcfg = {
     STCE = if currentlyEnabled(Ext_Sstc) then v[STCE] else 0b0,
     CBZE = if currentlyEnabled(Ext_Zicboz) then v[CBZE] else 0b0,
     CBCFE = if currentlyEnabled(Ext_Zicbom) then v[CBCFE] else 0b0,
-    CBIE = if currentlyEnabled(Ext_Zicbom) then (if v[CBIE] != 0b10 then v[CBIE] else 0b00) else 0b00,
+    CBIE = if currentlyEnabled(Ext_Zicbom) then (if v[CBIE] != 0b10 then v[CBIE] else if config base.match_cva6 then o[CBIE] else 0b00) else 0b00,
     PBMTE = if sys_enable_pbmt() then v[PBMTE] else 0b0,
     // Read-only 0 if RVY is not implemented, which includes misa.Y being
     // cleared ([[norm:misa_extensions_disabling]] in the privileged spec).
@@ -25,7 +25,7 @@ function legalize_senvcfg(o : SEnvcfg, v : xlenbits) -> SEnvcfg = {
     FIOM = if sys_enable_writable_fiom then v[FIOM] else 0b0,
     CBZE = if currentlyEnabled(Ext_Zicboz) then v[CBZE] else 0b0,
     CBCFE = if currentlyEnabled(Ext_Zicbom) then v[CBCFE] else 0b0,
-    CBIE = if currentlyEnabled(Ext_Zicbom) then (if v[CBIE] != 0b10 then v[CBIE] else 0b00) else 0b00,
+    CBIE = if currentlyEnabled(Ext_Zicbom) then (if v[CBIE] != 0b10 then v[CBIE] else if config base.match_cva6 then o[CBIE] else 0b00) else 0b00,
     // Read-only 0 if RVY is not implemented, which includes misa.Y being
     // cleared ([[norm:misa_extensions_disabling]] in the privileged spec).
     // This does not depend on menvcfg.Y.

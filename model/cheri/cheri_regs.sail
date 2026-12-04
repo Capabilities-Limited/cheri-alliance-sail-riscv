@@ -35,6 +35,13 @@ function ext_rvfi_reset () = {
   // TestRIG templates drop to S/U-mode without setting xenvcfg.Y first.
   menvcfg[Y] = 0b1;
   senvcfg[Y] = 0b1;
+  if (currentlyEnabled(Ext_Zicbom)) then {
+    // Reset with all CMOs enabled
+    menvcfg[CBIE] = 0b11;
+    menvcfg[CBCFE] = 0b1;
+    senvcfg[CBIE] = 0b11;
+    senvcfg[CBCFE] = 0b1;
+  };
   foreach (i from 1 to 31) wX_full(Regno(i), root_cap);
 }
 
