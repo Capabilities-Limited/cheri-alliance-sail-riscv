@@ -86,7 +86,6 @@ function phys_mem_read forall 'n, 0 < 'n <= max_mem_access . (t : AccessType(ext
     Some(rk) => Some(read_ram(rk, paddr, width, meta)),
     None()   => None()
   }) : option((bits(8 * 'n), mem_meta));
-  let result : option((bits(8 * 'n), mem_meta)) = if get_config_rvfi() & out_of_rvfi_dii_range(paddr, width) then None() else result;
   match (t, result) {
     (InstructionFetch(), None()) => Err(E_Fetch_Access_Fault()),
     (Read(Data), None()) => Err(E_Load_Access_Fault()),
@@ -191,7 +190,7 @@ function phys_access_check forall 'n, 0 < 'n <= max_mem_access . (
   paddr : physaddr,
   width : int('n),
   res_or_con : bool,
-) -> option(ExceptionType) = {
+) -> option(ExceptionType) = if get_config_rvfi() & out_of_rvfi_dii_range(paddr, width) then Some(accessFaultFromAccessType(typ)) else {
   let pmpError : option(ExceptionType) = if sys_pmp_count == 0 then None() else pmpCheck(paddr, width, typ, priv);
   let pmaError : option(ExceptionType) = pmaCheck(pbmt, paddr, width, typ, res_or_con);
   match (pmpError, pmaError) {
@@ -274,10 +273,7 @@ function mem_write_ea (addr, width, aq, rl, con) =
   else Ok(write_ram_ea(write_kind_of_flags(aq, rl, con), addr, width))
 
 // only used for actual memory regions, to avoid MMIO effects
-function phys_mem_write forall 'n, 0 < 'n <= max_mem_access . (wk : write_kind, paddr : physaddr, width : int('n), data : bits(8 * 'n), meta : mem_meta) -> MemoryOpResult(bool) =
-  if get_config_rvfi() & out_of_rvfi_dii_range(paddr, width)
-  then Err(E_SAMO_Access_Fault())
-  else Ok(write_ram(wk, paddr, width, data, meta))
+function phys_mem_write forall 'n, 0 < 'n <= max_mem_access . (wk : write_kind, paddr : physaddr, width : int('n), data : bits(8 * 'n), meta : mem_meta) -> MemoryOpResult(bool) = Ok(write_ram(wk, paddr, width, data, meta))
 
 /* dispatches to MMIO regions or physical memory regions depending on physical memory map */
 function checked_mem_write forall 'n, 0 < 'n <= max_mem_access . (
