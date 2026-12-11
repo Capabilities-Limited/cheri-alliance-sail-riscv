@@ -146,6 +146,10 @@ val ext_allow_disable_Y : unit -> bool
 
 function legalize_misa(m : Misa, v : xlenbits) -> Misa = {
   let v = Mk_Misa(v);
+  if (not(sys_enable_writable_misa) & config extensions.Y.override_writable_misa) then {
+    if (m[Y] == 0b1 & v[Y] == 0b0 & not(ext_allow_disable_Y())) then m
+    else [m with Y = if hartSupports(Ext_Y) then v[Y] else 0b0]
+  } else {
   /* Suppress updates to MISA if MISA is not writable or if by disabling C next PC would become misaligned or an extension vetoes */
   if   not(sys_enable_writable_misa) | (v[C] == 0b0 & (nextPC[1] == bitone)) | (m[Y] == 0b1 & v[Y] == 0b0 & not(ext_allow_disable_Y()))
   then m
@@ -165,6 +169,7 @@ function legalize_misa(m : Misa, v : xlenbits) -> Misa = {
     // X = ... TODO: If custom extensions are present this should be 1
     Y = if hartSupports(Ext_Y) then v[Y] else 0b0,
   ]
+  }
 }
 
 mapping clause csr_name_map = 0x301  <-> "misa"

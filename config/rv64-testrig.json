@@ -80,7 +80,8 @@
       "supported": true
     },
     "Y": {
-      "supported": true
+      "supported": true,
+      "override_writable_misa": true
     },
     "Zicbom": {
       "supported": true
